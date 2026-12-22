@@ -9,6 +9,7 @@ except ModuleNotFoundError:
 from pydrive2.auth import GoogleAuth
 from pydrive2.drive import GoogleDrive
 
+from . import _oauth2client_patch  # noqa: F401 (see the module)
 from oauth2client.service_account import ServiceAccountCredentials
 
 def get_google_service_account_email():

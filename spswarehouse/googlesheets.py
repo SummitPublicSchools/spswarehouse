@@ -7,6 +7,7 @@ try:
 except ModuleNotFoundError:
     print("No credentials file found in spswarehouse. This could cause issues.")
 
+from . import _oauth2client_patch  # noqa: F401 (see the module)
 from oauth2client.service_account import ServiceAccountCredentials
 
 def get_google_service_account_email():

@@ -48,25 +48,32 @@ def guess_col_types(df):
         ARRAY
         NUMERIC(precision, scale) (you MUST provide both arguments if you use this type)
     """
-    data_types = {
-        np.dtype('int64'): 'INTEGER',
-        np.dtype('O'): 'VARCHAR',
-        np.dtype('float64'): 'FLOAT',
-        np.dtype('bool'): 'BOOLEAN',
-        np.dtype('<M8[ns]'): 'DATE',
-    }
-
     col_types = {}
 
     for col_name in df.columns:
         guess = 'unknown'
         if col_name.lower() == 'as_of':
             guess = 'DATE'
-        elif df.dtypes[col_name] in data_types:
-            guess = data_types[df.dtypes[col_name]]
+        else:
+            guess = _guess_col_type(df.dtypes[col_name])
         col_types[col_name.lower()] = guess
 
     return col_types
+
+def _guess_col_type(dtype):
+    # pandas 3 reads text as the "str" dtype rather than numpy object, and may
+    # store datetimes at a unit other than nanoseconds, so match on kind
+    if dtype == np.dtype('int64'):
+        return 'INTEGER'
+    if dtype == np.dtype('O') or pd.api.types.is_string_dtype(dtype):
+        return 'VARCHAR'
+    if dtype == np.dtype('float64'):
+        return 'FLOAT'
+    if dtype == np.dtype('bool'):
+        return 'BOOLEAN'
+    if isinstance(dtype, np.dtype) and dtype.kind == 'M':
+        return 'DATE'
+    return 'unknown'
 
 def create_table_stmt(
     table_name,

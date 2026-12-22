@@ -9,8 +9,7 @@ except ModuleNotFoundError:
     print("No credentials file found in spswarehouse. This could cause issues.")
     
 from sqlalchemy.engine.url import URL
-from sqlalchemy import create_engine, MetaData, Table, text
-from sqlalchemy.engine import reflection
+from sqlalchemy import create_engine, inspect, MetaData, Table, text
 from snowflake.sqlalchemy import VARIANT
 
 from datetime import date
@@ -49,7 +48,8 @@ class Warehouse:
     @property
     def insp(self):
         if self._insp is None:
-            self._insp = reflection.Inspector.from_engine(self.engine)
+            # Inspector.from_engine() is deprecated in SQLAlchemy 2
+            self._insp = inspect(self.engine)
         return self._insp
 
     @property
@@ -217,9 +217,9 @@ class Warehouse:
         sep=",",
     ):
         if force_string:
-            df = pandas.read_csv(csv_filepath, encoding=encoding, dtype=str, sep=sep)
+            df = pandas.read_csv(csv_filename, encoding=encoding, dtype=str, sep=sep)
         else:
-            df = pandas.read_csv(csv_filepath, encoding=encoding, sep=sep)
+            df = pandas.read_csv(csv_filename, encoding=encoding, sep=sep)
 
         #  Pass force_string=False, since we've already handled force_string here
         self.upload_df(table, schema, df, start_index, end_index, batch_size, force_string=False)
