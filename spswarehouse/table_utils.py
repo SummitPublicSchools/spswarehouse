@@ -8,7 +8,6 @@ import re
 import string
 
 from .config import DEFAULT_ENCODING
-from .googledrive import GoogleDrive
 
 # Copied from https://stackoverflow.com/questions/40774787/renaming-columns-in-a-pandas-dataframe-with-duplicate-column-names
 # guess_col_types will break if you have duplicate column names
@@ -113,6 +112,9 @@ def create_table_stmt(
         else:
             df = pd.read_csv(csv_filename, encoding=encoding, sep=sep)
     elif google_drive_id is not None:
+        # Imported here because googledrive.py needs credentials.py
+        from .googledrive import GoogleDrive
+
         letters = string.ascii_letters
         filename = ''.join(random.choice(letters) for i in range(10)) + '.csv'
         tempFile = GoogleDrive.CreateFile({'id': google_drive_id})
